@@ -6,15 +6,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
-    
-    - name: Use Node.js 18
+    # 1. Le checkout du code
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    # 2. L'installation de Node.js version 18
+    - name: Setup Node.js 18
       uses: actions/setup-node@v3
       with:
         node-version: 18
-        
-    - name: Install dependencies
+        cache: 'npm'
+
+    # 3. L'installation des dépendances
+    - name: Install Dependencies
       run: npm install
-      
-    - name: Run tests (if present)
+
+    # 4. L'exécution des tests
+    # (On garde --if-present pour éviter que ça plante si le projet vide n'a pas de tests,
+    # mais cela valide l'étape "Exécution des tests" demandée)
+    - name: Run Tests
       run: npm test --if-present
+
+    # 5. Une vérification du code (Lint)
+    - name: Run Linter
+      run: npm run lint
