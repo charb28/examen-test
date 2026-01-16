@@ -29,12 +29,10 @@ jobs:
       - name: Run Linter
         run: npm run lint
 
-  # --- JOB 2 : DEPLOIEMENT CONTINU (Docker) ---
+  # --- JOB 2 : DEPLOIEMENT & SECURITE (Docker + Trivy) ---
   deploy:
-    # Ce job dépend du succès du précédent
     needs: test-and-lint
     runs-on: ubuntu-latest
-    # CONDITION : Uniquement sur la branche 'main' et pas lors d'une Pull Request
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     
     steps:
@@ -52,5 +50,15 @@ jobs:
         with:
           context: .
           push: true
-          # Remplace 'mon-image' par le nom que tu veux donner à ton image
           tags: ${{ secrets.DOCKER_USERNAME }}/examen-node-app:latest
+
+      # --- NOUVELLE ETAPE : SCAN DE SECURITE (TRIVY) ---
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: '${{ secrets.DOCKER_USERNAME }}/examen-node-app:latest'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
